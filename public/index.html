@@ -65,6 +65,8 @@ button{font:inherit;cursor:pointer}
 .selbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;
   background:var(--sel);color:var(--sel-ink);border:1px solid var(--grid);border-radius:8px;padding:10px 14px}
 @media print{body *{visibility:hidden!important}#sec-aging,#sec-aging *{visibility:visible!important}#sec-aging{position:absolute;left:0;top:0;width:100%}#sec-aging .scroll{max-height:none!important;overflow:visible!important}}
+.agbtns{display:inline-flex;gap:8px;margin-left:auto;order:3;align-self:center}
+@media print{.agbtns{display:none!important}}
 .selbar[hidden]{display:none!important}
 .selbar b{font-weight:600;overflow-wrap:anywhere}
 .selbar .counts{font-family:var(--font-mono);font-size:12px}
@@ -220,8 +222,6 @@ section.tbl .scroll{margin:6px}
       <div class="tools">
         <input type="search" id="q" placeholder="Search Customer Name" aria-label="Search Customer Name">
         <button class="btn primary" id="refresh">Refresh data</button>
-        <button class="btn" id="print" type="button">Print</button>
-        <button class="btn" id="export" type="button">Export to Excel</button>
       </div>
       <div class="tools links">
         <a class="btn teal" href="https://forms.gle/Fefuuyz9QLkDnWws5" target="_blank" rel="noopener noreferrer">PEPL Action Form</a>
@@ -700,6 +700,13 @@ section.tbl .scroll{margin:6px}
     var st = state[s.key];
     var sec = el("section","tbl"); sec.id = "sec-"+s.key;
     var th = el("div","th"); th.appendChild(el("h2",null,s.title));
+    if(s.key==="aging"){
+      var ab = el("div","agbtns");
+      [["Refresh data",function(){ loadAll(true); }],["Print",function(){ window.print(); }],["Export to Excel",exportAging]].forEach(function(x){
+        var b = el("button","btn",x[0]); b.type="button"; b.addEventListener("click",x[1]); ab.appendChild(b);
+      });
+      th.appendChild(ab);
+    }
     sec.appendChild(th);
     if(st.status==="loading"){ sec.appendChild(el("div","state","Loading…")); return sec; }
     if(st.status==="error"){
@@ -977,8 +984,7 @@ section.tbl .scroll{margin:6px}
     handleFilter = e.target.value; SHEETS.forEach(function(s){ state[s.key].shown = PAGE; }); render();
   });
   document.getElementById("clear").addEventListener("click", function(){ selected = null; render(); });
-  document.getElementById("print").addEventListener("click", function(){ window.print(); });
-  document.getElementById("export").addEventListener("click", function(){
+  function exportAging(){
     var st = state.aging; if(st.status!=="ok") return;
     var idx = []; st.cols.forEach(function(c,k){ if(!c.hide) idx.push(k); });
     var q = function(v){ v = String(v==null?"":v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
@@ -988,7 +994,7 @@ section.tbl .scroll{margin:6px}
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
     a.download = "PEPL_Aging_" + new Date().toISOString().slice(0,10) + ".csv";
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
-  });
+  }
   document.getElementById("refresh").addEventListener("click", function(){ loadAll(true); });
   document.getElementById("q").addEventListener("input", function(e){
     query = e.target.value; SHEETS.forEach(function(s){ state[s.key].shown = PAGE; }); render();
