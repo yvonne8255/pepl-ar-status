@@ -65,8 +65,10 @@ button{font:inherit;cursor:pointer}
 .selbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;
   background:var(--sel);color:var(--sel-ink);border:1px solid var(--grid);border-radius:8px;padding:10px 14px}
 @media print{body *{visibility:hidden!important}#sec-aging,#sec-aging *{visibility:visible!important}#sec-aging{position:absolute;left:0;top:0;width:100%}#sec-aging .scroll{max-height:none!important;overflow:visible!important}}
-html.agingonly .side,html.agingonly .bottom,html.agingonly #stagebar,html.agingonly .tools.links,html.agingonly .agbtns .rf{display:none!important}
+html.agingonly .side,html.agingonly .bottom,html.agingonly #stagebar,html.agingonly .agbtns,html.agingonly .a-top .th,html.agingonly #updated,html.agingonly #pin{display:none!important}
 html.agingonly .wrap{grid-template-columns:minmax(0,1fr)}
+html.agingonly .sub{display:block!important;font-size:11px;margin-top:2px}
+html.agingonly .tools.links{display:flex!important}
 html.agingonly .a-top .scroll{max-height:none!important}
 @media (min-width:1251px) and (min-height:560px){html.agingonly .a-top{flex:1 1 auto}html.agingonly .a-top .scroll{flex:1 1 auto}}
 .agbtns{display:inline-flex;gap:8px;margin-left:auto;order:3;align-self:center}
@@ -700,7 +702,16 @@ section.tbl .scroll{margin:6px}
   }
 
   var AGING_ONLY = /\/aging(\.html)?$/i.test(location.pathname);
-  if(AGING_ONLY){ document.documentElement.classList.add("agingonly"); document.title = "PEPL Aging"; var h1 = document.querySelector("h1"); if(h1) h1.textContent = "PEPL Aging"; var sub = document.querySelector(".sub"); if(sub) sub.textContent = "Aging data. Click a column title to sort."; }
+  if(AGING_ONLY){
+    document.documentElement.classList.add("agingonly"); document.title = "PEPL Aging";
+    var h1 = document.querySelector("h1"); if(h1) h1.textContent = "Aging";
+    var tools = document.querySelector(".tools"), q0 = document.getElementById("q");
+    ["sales","handle"].forEach(function(id){ var lab = document.getElementById(id).parentNode; tools.insertBefore(lab, q0); });
+    var row2 = document.querySelector(".tools.links"); row2.textContent = "";
+    [["Print",function(){ window.print(); }],["Export to Excel",function(){ exportAging(); }]].forEach(function(x){
+      var b = document.createElement("button"); b.type="button"; b.className="btn"; b.textContent = x[0]; b.addEventListener("click", x[1]); row2.appendChild(b);
+    });
+  }
   function el(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
 
   function renderSection(s){
@@ -948,6 +959,7 @@ section.tbl .scroll{margin:6px}
         return state[s.key].status==="ok" ? s.title + " " + visible(s.key).length : s.title + " –";
       }).join("  ·  ");
     }else{ bar.hidden = true; }
+    if(AGING_ONLY){ var sb2 = document.querySelector(".sub"), ag = state.aging; if(sb2){ sb2.textContent = ag.status==="ok" ? ("Showing " + visible("aging").length + " / " + ag.rows.length + " rows" + (stamp ? " \u00b7 Data updated " + new Date(stamp).toLocaleString("en-GB",{hour12:false}) : "")) : "Loading\u2026"; } }
     var u = document.getElementById("updated");
     u.textContent = stamp ? ("Data updated " + new Date(stamp).toLocaleString("en-GB",{hour12:false})) : (mcp ? "Loading…" : "");
   }
