@@ -400,8 +400,9 @@ section.tbl .scroll{margin:6px}
 
   async function loadAll(refresh){
     if(!mcp){ return; }
-    SHEETS.forEach(function(s){ if(state[s.key].status!=="ok") state[s.key].status="loading"; });
-    render();
+    var anyNew = false;
+    SHEETS.forEach(function(s){ if(state[s.key].status!=="ok"){ state[s.key].status="loading"; anyNew = true; } });
+    if(anyNew) render(); // on Refresh with data already shown, don't redraw (keeps scroll position)
     var fetched = SHEETS.filter(function(s){ return !s.derived; });
     var results = await Promise.allSettled(fetched.map(function(s){ return fetchSheet(s, refresh); }));
     var times = [];
