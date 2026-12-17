@@ -65,6 +65,10 @@ button{font:inherit;cursor:pointer}
 .selbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;
   background:var(--sel);color:var(--sel-ink);border:1px solid var(--grid);border-radius:8px;padding:10px 14px}
 @media print{body *{visibility:hidden!important}#sec-aging,#sec-aging *{visibility:visible!important}#sec-aging{position:absolute;left:0;top:0;width:100%}#sec-aging .scroll{max-height:none!important;overflow:visible!important}}
+html.agingonly .side,html.agingonly .bottom,html.agingonly #stagebar,html.agingonly .tools.links,html.agingonly .agbtns .rf{display:none!important}
+html.agingonly .wrap{grid-template-columns:minmax(0,1fr)}
+html.agingonly .a-top .scroll{max-height:none!important}
+@media (min-width:1251px) and (min-height:560px){html.agingonly .a-top{flex:1 1 auto}html.agingonly .a-top .scroll{flex:1 1 auto}}
 .agbtns{display:inline-flex;gap:8px;margin-left:auto;order:3;align-self:center}
 @media print{.agbtns{display:none!important}}
 .selbar[hidden]{display:none!important}
@@ -226,6 +230,7 @@ section.tbl .scroll{margin:6px}
       <div class="tools links">
         <a class="btn teal" href="https://forms.gle/Fefuuyz9QLkDnWws5" target="_blank" rel="noopener noreferrer">PEPL Action Form</a>
         <a class="btn teal" href="https://forms.gle/6eLnMAyDoJWKVCJe7" target="_blank" rel="noopener noreferrer">PEPL AR Follow Up Form</a>
+        <a class="btn teal" href="/aging.html" target="_blank" rel="noopener noreferrer">Aging Data</a>
       </div>
     </div>
   </header>
@@ -694,6 +699,8 @@ section.tbl .scroll{margin:6px}
     return {t:"Could not read the data (" + esc(c||"unknown") + ").", retry:true};
   }
 
+  var AGING_ONLY = /\/aging(\.html)?$/i.test(location.pathname);
+  if(AGING_ONLY){ document.documentElement.classList.add("agingonly"); document.title = "PEPL Aging"; var h1 = document.querySelector("h1"); if(h1) h1.textContent = "PEPL Aging"; var sub = document.querySelector(".sub"); if(sub) sub.textContent = "Aging data. Click a column title to sort."; }
   function el(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
 
   function renderSection(s){
@@ -879,6 +886,7 @@ section.tbl .scroll{margin:6px}
   // Aging box is sized to show 12 rows (measured, so it follows zoom/font); on short screens it is capped so the lower tables stay visible
   function fitAging(){
     var sc = document.querySelector("#sec-aging .scroll"); if(!sc) return;
+    if(AGING_ONLY) return;
     var table = sc.querySelector("table"); if(!table) return;
     var rows = table.querySelectorAll("tbody tr"); if(!rows.length) return;
     var th = table.querySelector("thead"), tf = table.querySelector("tfoot");
