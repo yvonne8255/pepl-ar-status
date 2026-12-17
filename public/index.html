@@ -883,7 +883,8 @@ section.tbl .scroll{margin:6px}
 
   function render(){
     var app = document.getElementById("app");
-    var pos = {};
+    var pos = {}; var winY = window.pageYOffset, minH = app.offsetHeight;
+    app.style.minHeight = minH + "px";
     document.querySelectorAll("[data-scroll]").forEach(function(n){ pos[n.getAttribute("data-scroll")] = [n.scrollTop, n.scrollLeft]; });
     app.textContent = "";
     computeStages(); computeSales(); updateSalesSelect(); computeHandle(); updateHandleSelect(); computeOwed(); deriveWeek(); derivePay();
@@ -918,6 +919,8 @@ section.tbl .scroll{margin:6px}
     app.appendChild(holder);
     document.querySelectorAll("[data-scroll]").forEach(function(n){ var p = pos[n.getAttribute("data-scroll")]; if(p){ n.scrollTop = p[0]; n.scrollLeft = p[1]; } });
     renderKpis(); renderHold(); renderAction(); fitAging();
+    document.querySelectorAll("[data-scroll]").forEach(function(n){ var p = pos[n.getAttribute("data-scroll")]; if(p){ n.scrollTop = p[0]; n.scrollLeft = p[1]; } });
+    app.style.minHeight = ""; window.scrollTo(0, winY);
     var bar = document.getElementById("selbar");
     if(selected!==null){
       bar.hidden = false;
