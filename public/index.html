@@ -923,7 +923,7 @@ section.tbl .scroll{margin:6px}
     document.querySelectorAll("[data-scroll]").forEach(function(n){ var p = pos[n.getAttribute("data-scroll")]; if(p){ n.scrollTop = p[0]; n.scrollLeft = p[1]; } });
     app.style.minHeight = ""; window.scrollTo(0, winY);
     var bar = document.getElementById("selbar");
-    if(selected!==null){
+    if(false){
       bar.hidden = false;
       document.getElementById("selname").textContent = selected;
       document.getElementById("selcounts").textContent = SHEETS.filter(function(s){ return !s.derived && !s.hidden; }).map(function(s){
