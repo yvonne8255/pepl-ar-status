@@ -64,6 +64,7 @@ button{font:inherit;cursor:pointer}
 .pin .selbar{padding:6px 12px}
 .selbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;
   background:var(--sel);color:var(--sel-ink);border:1px solid var(--grid);border-radius:8px;padding:10px 14px}
+@media print{body *{visibility:hidden!important}#sec-aging,#sec-aging *{visibility:visible!important}#sec-aging{position:absolute;left:0;top:0;width:100%}#sec-aging .scroll{max-height:none!important;overflow:visible!important}}
 .selbar[hidden]{display:none!important}
 .selbar b{font-weight:600;overflow-wrap:anywhere}
 .selbar .counts{font-family:var(--font-mono);font-size:12px}
@@ -219,6 +220,8 @@ section.tbl .scroll{margin:6px}
       <div class="tools">
         <input type="search" id="q" placeholder="Search Customer Name" aria-label="Search Customer Name">
         <button class="btn primary" id="refresh">Refresh data</button>
+        <button class="btn" id="print" type="button">Print</button>
+        <button class="btn" id="export" type="button">Export to Excel</button>
       </div>
       <div class="tools links">
         <a class="btn teal" href="https://forms.gle/Fefuuyz9QLkDnWws5" target="_blank" rel="noopener noreferrer">PEPL Action Form</a>
@@ -974,6 +977,18 @@ section.tbl .scroll{margin:6px}
     handleFilter = e.target.value; SHEETS.forEach(function(s){ state[s.key].shown = PAGE; }); render();
   });
   document.getElementById("clear").addEventListener("click", function(){ selected = null; render(); });
+  document.getElementById("print").addEventListener("click", function(){ window.print(); });
+  document.getElementById("export").addEventListener("click", function(){
+    var st = state.aging; if(st.status!=="ok") return;
+    var idx = []; st.cols.forEach(function(c,k){ if(!c.hide) idx.push(k); });
+    var q = function(v){ v = String(v==null?"":v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+    var lines = [idx.map(function(k){ return q(st.cols[k].label); }).join(",")];
+    visible("aging").forEach(function(r){ lines.push(idx.map(function(k){ return q(r[k]); }).join(",")); });
+    var blob = new Blob(["\ufeff" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "PEPL_Aging_" + new Date().toISOString().slice(0,10) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
   document.getElementById("refresh").addEventListener("click", function(){ loadAll(true); });
   document.getElementById("q").addEventListener("input", function(e){
     query = e.target.value; SHEETS.forEach(function(s){ state[s.key].shown = PAGE; }); render();
